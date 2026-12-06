@@ -1,0 +1,3 @@
+@layer app{[dir=ltr] .toast-container{left:unset;right:var(--pgn-spacing-toast-container-gutter-lg)}[dir=rtl] .toast-container{left:var(--pgn-spacing-toast-container-gutter-lg);right:unset}.text-prewrap{white-space:pre-wrap}.username .form-control::placeholder{font-size:var(--pgn-typography-form-input-font-size-sm)}.info-tooltip .tooltip-inner{max-width:none}}
+
+/*# sourceMappingURL=instructor-dashboard-main.0de9a25c22228401db77.css.map*/

@@ -1,0 +1,106 @@
+{
+  "overview": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng được cung cấp.",
+  "overview_refs": [
+    "E001",
+    "E002",
+    "E003",
+    "E004",
+    "E005",
+    "E006",
+    "E007"
+  ],
+  "strengths": [],
+  "limitations": [
+    {
+      "summary": "Chưa giải thích được tình huống vận dụng OSI.",
+      "evidence_refs": [
+        "E008",
+        "E009"
+      ]
+    },
+    {
+      "summary": "Còn nhầm lẫn khi xác định subnet mask.",
+      "evidence_refs": [
+        "E010"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích đầy đủ cách lựa chọn tuyến IP.",
+      "evidence_refs": [
+        "E011"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích rõ quá trình phân giải DNS.",
+      "evidence_refs": [
+        "E013"
+      ]
+    },
+    {
+      "summary": "Nhận diện được các nguy cơ an toàn mạng.",
+      "evidence_refs": [
+        "E015"
+      ]
+    }
+  ],
+  "priorities": [],
+  "chapters": [
+    {
+      "chapter_ref": "C01",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E001",
+        "E008",
+        "E009"
+      ]
+    },
+    {
+      "chapter_ref": "C02",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E002"
+      ]
+    },
+    {
+      "chapter_ref": "C03",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E003",
+        "E010",
+        "E011"
+      ]
+    },
+    {
+      "chapter_ref": "C04",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E004",
+        "E012"
+      ]
+    },
+    {
+      "chapter_ref": "C05",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E005",
+        "E013"
+      ]
+    },
+    {
+      "chapter_ref": "C06",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E006",
+        "E014"
+      ]
+    },
+    {
+      "chapter_ref": "C07",
+      "summary": "Kết quả chỉ phản ánh kết quả đã có điểm và bằng chứng.",
+      "evidence_refs": [
+        "E007",
+        "E015"
+      ]
+    }
+  ]
+}

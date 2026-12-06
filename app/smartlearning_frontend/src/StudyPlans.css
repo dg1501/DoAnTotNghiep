@@ -1,0 +1,32 @@
+﻿.study-panel { margin-top: 16px; padding: clamp(16px,3vw,27px); }
+.study-heading, .study-actions, .study-draft-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.study-heading { justify-content: space-between; align-items: center; }
+.study-heading h2 { margin: 0; }
+.study-heading p { margin: 6px 0 0; }
+.study-heading p, .study-panel small { color: var(--muted); }
+.study-panel ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+.study-task, .study-draft { padding: 14px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.study-draft { background: #f8faff; }
+.study-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 14px; }
+.study-task-details[open], .study-task-error { grid-column: 1 / -1; }
+.study-task-details[open] { padding-top: 8px; border-top: 1px solid var(--line); }
+.study-task-error { color: #8c251c; }
+.study-draft-row { padding-block: 10px; border-top: 1px solid var(--line); }
+.study-draft-row > :is(p, label) { flex: 1 1 220px; margin: 0; }
+.study-draft-row details { flex-basis: 100%; }
+.study-draft h3, .study-draft > p { margin: 0; }
+.study-task form, .study-draft { display: grid; gap: 10px; }
+.study-task form { margin-top: 10px; justify-items: start; width: 100%; }
+.study-task form label, .study-draft-row label { width: 100%; }
+.study-draft-row label { flex: 1 1 180px; }
+.study-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.study-check input { width: 18px; height: 18px; flex-shrink: 0; }
+.study-check input, .study-panel progress { accent-color: var(--blue); }
+.study-panel :is(select, textarea, input:not([type="checkbox"])) { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.study-panel progress { display: block; width: 100%; margin-bottom: 8px; }
+.study-plan-tools { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+.study-history { flex: 0 1 430px; min-width: 0; }
+.study-history select { margin-top: 4px; }
+.study-panel h3 { margin: 16px 0 4px; }
+.study-panel summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+

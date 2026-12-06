@@ -1,0 +1,118 @@
+
+{
+  "version": "0.1-demo",
+  "description": "Du lieu minh hoa quan he kien thuc cho SmartLearning. Chua duoc xac nhan la chuong trinh dao tao chinh thuc.",
+  "subjects": [
+    {
+      "id": "COMP_ARCH",
+      "name": "Kiến trúc máy tính",
+      "topics": [
+        {
+          "id": "BINARY",
+          "name": "Biểu diễn số nhị phân",
+          "core": true
+        }
+      ]
+    },
+    {
+      "id": "NET101",
+      "name": "Mạng Máy Tính",
+      "topics": [
+        {
+          "id": "OSI",
+          "name": "Mô hình OSI",
+          "core": true
+        },
+        {
+          "id": "IPV4",
+          "name": "Địa chỉ IPv4",
+          "core": true
+        },
+        {
+          "id": "SUBNET",
+          "name": "Subnet Mask và chia mạng con",
+          "core": true
+        },
+        {
+          "id": "DNS_DHCP",
+          "name": "DNS và DHCP",
+          "core": true
+        },
+        {
+          "id": "HTTP_TLS",
+          "name": "HTTP, HTTPS và TLS",
+          "core": true
+        }
+      ]
+    },
+    {
+      "id": "NETWORK_ADMIN",
+      "name": "Quản trị mạng",
+      "topics": [
+        {
+          "id": "ROUTING",
+          "name": "Cấu hình và định tuyến mạng",
+          "core": true
+        }
+      ]
+    },
+    {
+      "id": "NETWORK_SECURITY",
+      "name": "An toàn mạng",
+      "topics": [
+        {
+          "id": "NETWORK_PROTECTION",
+          "name": "Bảo vệ hệ thống mạng",
+          "core": true
+        }
+      ]
+    }
+  ],
+  "topic_relations": [
+    {
+      "from": "BINARY",
+      "to": "IPV4",
+      "type": "foundation"
+    },
+    {
+      "from": "IPV4",
+      "to": "SUBNET",
+      "type": "prerequisite"
+    },
+    {
+      "from": "OSI",
+      "to": "ROUTING",
+      "type": "foundation"
+    },
+    {
+      "from": "SUBNET",
+      "to": "ROUTING",
+      "type": "prerequisite"
+    },
+    {
+      "from": "HTTP_TLS",
+      "to": "NETWORK_PROTECTION",
+      "type": "foundation"
+    }
+  ],
+  "subject_relations": [
+    {
+      "from": "COMP_ARCH",
+      "to": "NET101",
+      "type": "foundation",
+      "reason": "Một số kiến thức biểu diễn dữ liệu hỗ trợ việc học địa chỉ mạng."
+    },
+    {
+      "from": "NET101",
+      "to": "NETWORK_ADMIN",
+      "type": "related_next",
+      "reason": "Kiến thức về mạng là nền tảng chuyên môn hữu ích cho quản trị mạng."
+    },
+    {
+      "from": "NET101",
+      "to": "NETWORK_SECURITY",
+      "type": "related_next",
+      "reason": "Kiến thức về giao thức và truyền thông mạng hỗ trợ nghiên cứu an toàn mạng."
+    }
+  ]
+}

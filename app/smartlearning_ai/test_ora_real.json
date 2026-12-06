@@ -1,0 +1,154 @@
+{
+  "course_id": "course-v1:SLDEMO+SLMH10+2026T4",
+  "scope": "assignment",
+  "ora": [
+    {
+      "question_id": "block-v1:SLDEMO+SLMH10+2026T4+type@openassessment+block@3402b3dea351406c9e34ad3aa4609887",
+      "title": "BT TỰ LUẬN",
+      "answer": "a) Chuyển 45 sang hệ nhị phân và trình bày từng bước thực hiện:\n- Lấy 45 chia cho 2 được 22, dư 1.\n- Lấy 22 chia cho 2 được 11, dư 0.\n- Lấy 11 chia cho 2 được 5, dư 1.\n- Lấy 5 chia cho 2 được 2, dư 1.\n- Lấy 2 chia cho 2 được 1, dư 0.\n- Lấy 1 chia cho 2 được 0, dư 1.\n- Đọc các số dư từ dưới lên trên (từ bit có trọng số cao nhất MSB đến thấp nhất LSB), ta thu được kết quả nhị phân là $101101_2$.\n\nb) Chuyển kết quả nhị phân sang hệ thập lục phân:\n- Gom nhóm chuỗi nhị phân $101101_2$ thành các tập hợp 4 bit tính từ phải sang trái (thêm số 0 vào bên trái cho đủ nhóm): ta được hai nhóm là $0010$ và $1101$.\n- Quy đổi từng nhóm sang giá trị hệ thập lục phân tương ứng:\n  + Nhóm $0010_2 = 2_{16}$\n  + Nhóm $1101_2 = D_{16}$\n- Kết quả quy đổi sang hệ thập lục phân là $2D_{16}$.",
+      "prompts": [
+        "<p>Cho số thập ph&acirc;n 45.</p>\n<p>a) Chuyển 45 sang hệ nhị ph&acirc;n v&agrave; tr&igrave;nh b&agrave;y từng bước thực hiện.</p>\n<p>b) Chuyển kết quả nhị ph&acirc;n sang hệ thập lục ph&acirc;n.</p>\n<p>c) Giải th&iacute;ch v&igrave; sao m&aacute;y t&iacute;nh sử dụng hệ nhị ph&acirc;n để biểu diễn dữ liệu.</p>\n<p>Y&ecirc;u cầu: Sinh vi&ecirc;n tr&igrave;nh b&agrave;y c&aacute;ch giải, kết quả v&agrave; phần giải th&iacute;ch bằng văn bản.</p>"
+      ],
+      "rubric": [
+        {
+          "label": "Chuyển đổi số thập phân sang nhị phân ",
+          "prompt": "Chuyển số 45 sang hệ nhị phân và trình bày cách làm",
+          "feedback": "optional",
+          "options": [
+            {
+              "label": "Sai",
+              "points": 0,
+              "explanation": "Không thực hiện được phép chuyển đổi hoặc kết quả sai hoàn toàn, không có phương pháp giải hợp lý.",
+              "name": "Poor",
+              "order_num": 0
+            },
+            {
+              "label": "Đúng một phần",
+              "points": 1,
+              "explanation": "Áp dụng được phương pháp chia cho 2 nhưng còn sai sót trong quá trình tính toán, ghi số dư hoặc đọc kết quả.",
+              "name": "Fair",
+              "order_num": 1
+            },
+            {
+              "label": "Chính xác",
+              "points": 3,
+              "explanation": "Thực hiện đúng các bước chuyển đổi, ghi số dư chính xác và xác định kết quả 45₁₀ = 101101₂.",
+              "name": "Good",
+              "order_num": 2
+            }
+          ],
+          "name": "Ideas",
+          "order_num": 0
+        },
+        {
+          "label": "Chuyển đổi sang hệ thập lục phân",
+          "prompt": "Sử dụng kết quả nhị phân của số 45, thực hiện nhóm các bit thành từng nhóm 4 bit từ phải sang trái và chuyển đổi sang hệ thập lục phân. Trình bày cách nhóm bit và kết quả.",
+          "feedback": "disabled",
+          "options": [
+            {
+              "label": "Sai",
+              "points": 0,
+              "explanation": "Không biết cách nhóm bit hoặc chuyển đổi sai hoàn toàn sang hệ thập lục phân.",
+              "name": "Poor",
+              "order_num": 0
+            },
+            {
+              "label": "Đúng một phần\t",
+              "points": 1,
+              "explanation": "Biết cách nhóm các bit thành từng nhóm 4 bit nhưng còn sai sót trong việc xác định giá trị thập lục phân.",
+              "name": "Fair",
+              "order_num": 1
+            },
+            {
+              "label": "Chính xác",
+              "points": 2,
+              "explanation": "Nhóm đúng 0010 1101 và chuyển đổi chính xác thành 2D₁₆, có trình bày các bước rõ ràng",
+              "name": "Good",
+              "order_num": 2
+            },
+            {
+              "label": "Excellent",
+              "points": 5,
+              "explanation": "Includes in-depth information and exceptional supporting details that are fully developed.  Explores all facets of the topic.",
+              "name": "Excellent",
+              "order_num": 3
+            }
+          ],
+          "name": "Content",
+          "order_num": 1
+        },
+        {
+          "label": "Giải thích nguyên lý hệ nhị phân",
+          "prompt": "Giải thích vì sao máy tính sử dụng hệ nhị phân để biểu diễn và xử lý dữ liệu. Nêu mối liên hệ giữa hai trạng thái logic 0 và 1 với hoạt động của các mạch điện tử số, đồng thời chỉ ra ưu điểm của cách biểu diễn này.",
+          "feedback": "disabled",
+          "options": [
+            {
+              "label": "sai",
+              "points": 0,
+              "explanation": "Không giải thích được lý do máy tính sử dụng hệ nhị phân hoặc đưa ra giải thích không đúng bản chất kỹ thuật.",
+              "name": "0",
+              "order_num": 0
+            },
+            {
+              "label": "Đúng 1 phần",
+              "points": 1,
+              "explanation": "Nhận biết máy tính sử dụng hai giá trị 0 và 1 nhưng chưa giải thích đầy đủ mối liên hệ với mạch điện tử số và các trạng thái logic.",
+              "name": "1",
+              "order_num": 1
+            },
+            {
+              "label": "Chính xác",
+              "points": 2,
+              "explanation": "Giải thích đúng việc sử dụng hai trạng thái logic 0 và 1, liên hệ với hoạt động của mạch điện tử số và nêu được ưu điểm về khả năng biểu diễn, xử lý và độ tin cậy của tín hiệu số.",
+              "name": "2",
+              "order_num": 2
+            }
+          ],
+          "name": "0",
+          "order_num": 2
+        },
+        {
+          "label": "Trình bày và lập luận",
+          "prompt": "Đánh giá cách trình bày bài tự luận, bao gồm bố cục, trình tự các bước chuyển đổi, ký hiệu hệ cơ số, khả năng diễn giải và sự rõ ràng của lập luận.",
+          "feedback": "disabled",
+          "options": [
+            {
+              "label": "Sai",
+              "points": 0,
+              "explanation": "Bài làm trình bày lộn xộn, thiếu các bước giải và không thể theo dõi được lập luận.",
+              "name": "0",
+              "order_num": 0
+            },
+            {
+              "label": "Đúng 1 phần",
+              "points": 1,
+              "explanation": "Bài làm có bố cục cơ bản, trình bày được các bước nhưng còn thiếu ký hiệu, diễn giải chưa rõ hoặc có một số điểm chưa hợp lý.",
+              "name": "1",
+              "order_num": 1
+            },
+            {
+              "label": "Chính xác",
+              "points": 2,
+              "explanation": "Bài làm có bố cục rõ ràng, trình bày logic, sử dụng đúng ký hiệu hệ cơ số và diễn giải đầy đủ các bước thực hiện.",
+              "name": "2",
+              "order_num": 2
+            }
+          ],
+          "name": "1",
+          "order_num": 3
+        }
+      ],
+      "submission_status": "submitted"
+    }
+  ],
+  "curriculum_context": {
+    "block-v1:SLDEMO+SLMH10+2026T4+type@openassessment+block@3402b3dea351406c9e34ad3aa4609887": {
+      "current": {
+        "topic_id": "block-v1:SLDEMO+SLMH10+2026T4+type@openassessment+block@3402b3dea351406c9e34ad3aa4609887",
+        "label": "BT TỰ LUẬN",
+        "course_id": "course-v1:SLDEMO+SLMH10+2026T4"
+      }
+    }
+  },
+  "learned_topics": []
+}

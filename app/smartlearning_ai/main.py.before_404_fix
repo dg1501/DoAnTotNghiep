@@ -1,0 +1,913 @@
+
+from pathlib import Path
+from urllib.parse import urlencode
+import json
+import os
+import re
+import hmac
+import secrets
+import subprocess
+import time
+
+import httpx
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Depends, Request
+from fastapi.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+
+from ai_engine.factory import get_ai_engine
+from smartlearning_assistant import make_assistant_router, save_assessment_context, clear_assistant_session
+
+
+# ==========================================
+# 1. CAU HINH
+# ==========================================
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / "smartlearning_ai" / ".env")
+
+AUTH_MODE = os.getenv(
+    "SMARTLEARNING_AUTH_MODE", "disabled"
+).strip().lower()
+
+OPENEDX_URL = os.getenv(
+    "OPENEDX_URL", "http://local.openedx.io"
+).rstrip("/")
+
+CLIENT_ID = os.getenv("OPENEDX_CLIENT_ID", "").strip()
+CLIENT_SECRET = os.getenv("OPENEDX_CLIENT_SECRET", "").strip()
+
+REDIRECT_URI = os.getenv(
+    "OPENEDX_REDIRECT_URI",
+    "http://127.0.0.1:8000/auth/callback"
+)
+
+FRONTEND_URL = os.getenv(
+    "SMARTLEARNING_FRONTEND_URL",
+    "http://127.0.0.1:5173/"
+)
+
+SESSION_SECRET = os.getenv(
+    "SMARTLEARNING_SESSION_SECRET", ""
+).strip()
+
+LMS_CONTAINER = "tutor_local-lms-1"
+
+COURSE_ID_RE = re.compile(
+    r"^course-v1:[^/?#&\s]+$"
+)
+
+QUESTION_RE = re.compile(
+    r"\bC\d+-B\d+-Q\d+\b",
+    re.IGNORECASE
+)
+
+START_MARKER = "===== SMARTLEARNING LIVE RESULTS ====="
+END_MARKER = "===== END SMARTLEARNING RESULTS ====="
+
+
+# ==========================================
+# 2. KHOI TAO FASTAPI
+# ==========================================
+
+app = FastAPI(
+    title="SmartLearning AI API",
+    description="Danh gia va tu van hoc tap tu Open edX",
+    version="1.4.0"
+)
+
+if AUTH_MODE != "openedx_oauth":
+    raise RuntimeError(
+        "Yeu cau SMARTLEARNING_AUTH_MODE=openedx_oauth"
+    )
+
+if not CLIENT_ID or not CLIENT_SECRET:
+    raise RuntimeError("Thieu cau hinh Open edX OAuth")
+
+if len(SESSION_SECRET) < 32:
+    raise RuntimeError(
+        "SMARTLEARNING_SESSION_SECRET phai co it nhat 32 ky tu"
+    )
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SESSION_SECRET,
+    session_cookie="smartlearning_session",
+    same_site="lax",
+    https_only=False,
+    max_age=3600
+)
+
+
+@app.middleware("http")
+async def disable_cache(request: Request, call_next):
+
+    response = await call_next(request)
+
+    if request.url.path.startswith(("/api/me", "/auth/")):
+        response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
+# ==========================================
+# 3. QUAN LY PHIEN OAUTH
+# ==========================================
+
+# Demo local: access token chi luu trong RAM Backend.
+# Khong dua access token vao cookie trinh duyet.
+
+SESSION_STORE = {}
+
+
+def get_current_user(request: Request):
+
+    session_id = request.session.get("session_id")
+
+    if not isinstance(session_id, str):
+        raise HTTPException(
+            status_code=401,
+            detail="Ban chua dang nhap SmartLearning"
+        )
+
+    user = SESSION_STORE.get(session_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Phien dang nhap khong ton tai"
+        )
+
+    if time.monotonic() >= user["expires_at"]:
+        SESSION_STORE.pop(session_id, None)
+        clear_assistant_session(session_id)
+
+        raise HTTPException(
+            status_code=401,
+            detail="Phien dang nhap da het han"
+        )
+
+    return user
+
+
+# ==========================================
+# 4. DANG NHAP OPEN EDX
+# ==========================================
+
+@app.get("/auth/login")
+def login_openedx(
+    request: Request,
+    course_id: str | None = None
+):
+
+    old_session = request.session.get("session_id")
+
+    if old_session:
+        SESSION_STORE.pop(old_session, None)
+        clear_assistant_session(old_session)
+
+    request.session.clear()
+
+    state = secrets.token_urlsafe(32)
+
+    request.session["oauth_state"] = state
+
+    if course_id:
+
+        if not COURSE_ID_RE.fullmatch(course_id):
+            raise HTTPException(
+                status_code=400,
+                detail="Course ID khong hop le"
+            )
+
+        request.session["pending_course_id"] = course_id
+
+    params = {
+        "response_type": "code",
+        "client_id": CLIENT_ID,
+        "redirect_uri": REDIRECT_URI,
+        "scope": "read profile",
+        "state": state
+    }
+
+    url = (
+        f"{OPENEDX_URL}/oauth2/authorize/"
+        f"?{urlencode(params)}"
+    )
+
+    return RedirectResponse(url, status_code=302)
+
+
+# ==========================================
+# 5. LAY DANH SACH KHOA HOC OPEN EDX
+# ==========================================
+
+def fetch_enrollments(access_token):
+
+    try:
+
+        with httpx.Client(timeout=15.0) as client:
+
+            response = client.get(
+                f"{OPENEDX_URL}/api/enrollment/v1/enrollment",
+                headers={
+                    "Authorization": f"Bearer {access_token}"
+                }
+            )
+
+            response.raise_for_status()
+            enrollments = response.json()
+
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Khong the xac minh ghi danh Open edX"
+        ) from exc
+
+    if not isinstance(enrollments, list):
+        raise HTTPException(
+            status_code=502,
+            detail="Danh sach ghi danh khong hop le"
+        )
+
+    courses = []
+    seen = set()
+
+    for item in enrollments:
+
+        if not isinstance(item, dict):
+            continue
+
+        if item.get("is_active") is not True:
+            continue
+
+        details = item.get("course_details") or {}
+
+        if not isinstance(details, dict):
+            details = {}
+
+        course_id = (
+            details.get("course_id")
+            or item.get("course_id")
+        )
+
+        if (
+            not isinstance(course_id, str)
+            or not COURSE_ID_RE.fullmatch(course_id)
+            or course_id in seen
+        ):
+            continue
+
+        seen.add(course_id)
+
+        courses.append({
+            "course_id": course_id,
+            "course_name": (
+                details.get("course_name")
+                or details.get("name")
+                or course_id
+            )
+        })
+
+    return courses
+
+
+# ==========================================
+# 6. OAUTH CALLBACK
+# ==========================================
+
+@app.get("/auth/callback")
+def oauth_callback(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None
+):
+
+    if error:
+        raise HTTPException(
+            status_code=400,
+            detail="Open edX tu choi cap quyen"
+        )
+
+    expected_state = request.session.pop(
+        "oauth_state", None
+    )
+
+    pending_course_id = request.session.pop(
+        "pending_course_id", None
+    )
+
+    if (
+        not expected_state
+        or not state
+        or not hmac.compare_digest(expected_state, state)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="OAuth state khong hop le"
+        )
+
+    if not code:
+        raise HTTPException(
+            status_code=400,
+            detail="Khong nhan duoc authorization code"
+        )
+
+    try:
+
+        with httpx.Client(timeout=20.0) as client:
+
+            token_response = client.post(
+                f"{OPENEDX_URL}/oauth2/access_token/",
+                data={
+                    "grant_type": "authorization_code",
+                    "code": code,
+                    "redirect_uri": REDIRECT_URI
+                },
+                auth=(CLIENT_ID, CLIENT_SECRET)
+            )
+
+            token_response.raise_for_status()
+
+            token_data = token_response.json()
+
+            access_token = token_data.get("access_token")
+
+            token_type = str(
+                token_data.get("token_type", "Bearer")
+            ).lower()
+
+            if not access_token or token_type != "bearer":
+                raise HTTPException(
+                    status_code=502,
+                    detail="Open edX khong tra Bearer token hop le"
+                )
+
+            response = client.get(
+                f"{OPENEDX_URL}/api/user/v1/me",
+                headers={
+                    "Authorization": f"Bearer {access_token}"
+                }
+            )
+
+            response.raise_for_status()
+            user_info = response.json()
+
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Khong the xac thuc Open edX"
+        ) from exc
+
+    username = user_info.get("username")
+
+    if not isinstance(username, str) or not username.strip():
+        raise HTTPException(
+            status_code=502,
+            detail="Open edX khong tra username"
+        )
+
+    username = username.strip()
+
+    if pending_course_id:
+
+        courses = fetch_enrollments(access_token)
+
+        if pending_course_id not in {
+            course["course_id"] for course in courses
+        }:
+            raise HTTPException(
+                status_code=403,
+                detail="Ban khong ghi danh khoa hoc nay"
+            )
+
+    try:
+        expires_in = int(token_data.get("expires_in", 3600))
+    except (TypeError, ValueError):
+        expires_in = 3600
+
+    lifetime = min(3600, expires_in - 30)
+
+    if lifetime <= 0:
+        raise HTTPException(
+            status_code=502,
+            detail="Access token het han"
+        )
+
+    session_id = secrets.token_urlsafe(32)
+
+    SESSION_STORE[session_id] = {
+        "username": username,
+        "access_token": access_token,
+        "expires_at": time.monotonic() + lifetime
+    }
+
+    request.session.clear()
+    request.session["session_id"] = session_id
+
+    redirect_url = FRONTEND_URL
+
+    if pending_course_id:
+
+        separator = "&" if "?" in redirect_url else "?"
+
+        redirect_url += separator + urlencode({
+            "course_id": pending_course_id
+        })
+
+    return RedirectResponse(
+        redirect_url,
+        status_code=302
+    )
+
+
+# ==========================================
+# 7. DANG XUAT
+# ==========================================
+
+@app.get("/auth/logout")
+def logout(request: Request):
+
+    session_id = request.session.get("session_id")
+
+    if session_id:
+        SESSION_STORE.pop(session_id, None)
+        clear_assistant_session(session_id)
+
+    request.session.clear()
+
+    return RedirectResponse(
+        FRONTEND_URL,
+        status_code=302
+    )
+
+
+# ==========================================
+# 8. KIEM TRA QUYEN KHOA HOC
+# ==========================================
+
+def resolve_course(user, course_id):
+
+    courses = fetch_enrollments(
+        user["access_token"]
+    )
+
+    active_ids = {
+        course["course_id"] for course in courses
+    }
+
+    if course_id:
+
+        if not COURSE_ID_RE.fullmatch(course_id):
+            raise HTTPException(
+                status_code=400,
+                detail="Course ID khong hop le"
+            )
+
+        if course_id not in active_ids:
+            raise HTTPException(
+                status_code=403,
+                detail="Ban khong co quyen xem khoa hoc nay"
+            )
+
+        return course_id
+
+    if len(active_ids) == 1:
+        return next(iter(active_ids))
+
+    if not active_ids:
+        raise HTTPException(
+            status_code=403,
+            detail="Ban chua ghi danh khoa hoc nao"
+        )
+
+    raise HTTPException(
+        status_code=400,
+        detail="Hay chon khoa hoc can danh gia"
+    )
+
+
+# ==========================================
+# 9. CHUONG TRINH DOC TRUC TIEP TRONG LMS
+# ==========================================
+
+LIVE_QUERY_SCRIPT = r"""
+import os
+import json
+
+from django.contrib.auth import get_user_model
+from opaque_keys.edx.keys import CourseKey
+from xmodule.modulestore.django import modulestore
+from lms.djangoapps.courseware.models import StudentModule
+from common.djangoapps.student.models.user import AnonymousUserId
+from submissions.api import get_scores
+
+username = os.environ["SL_USERNAME"]
+course_id = os.environ["SL_COURSE_ID"]
+
+course_key = CourseKey.from_string(course_id)
+
+user = get_user_model().objects.get(
+    username=username
+)
+
+problem_scores = {}
+
+modules = StudentModule.objects.filter(
+    student=user,
+    course_id=course_key,
+    module_type="problem"
+)
+
+for module in modules:
+    problem_scores[str(module.module_state_key)] = {
+        "earned": module.grade,
+        "possible": module.max_grade
+    }
+
+ora_scores = {}
+
+anonymous_ids = AnonymousUserId.objects.filter(
+    user=user,
+    course_id=course_key
+).values_list("anonymous_user_id", flat=True)
+
+for anonymous_id in anonymous_ids:
+
+    scores = get_scores(course_id, anonymous_id)
+
+    for block_id, score in scores.items():
+        ora_scores[str(block_id)] = {
+            "earned": score.get("points_earned"),
+            "possible": score.get("points_possible")
+        }
+
+store = modulestore()
+results = []
+
+for block_type in ("problem", "openassessment"):
+
+    blocks = store.get_items(
+        course_key,
+        qualifiers={"category": block_type}
+    )
+
+    for block in blocks:
+
+        block_id = str(block.location)
+
+        title = str(
+            getattr(block, "display_name", "")
+            or block_id
+        )
+
+        if block_type == "problem":
+            score = problem_scores.get(block_id, {})
+        else:
+            score = ora_scores.get(block_id, {})
+
+        earned = score.get("earned")
+        possible = score.get("possible")
+
+        results.append({
+            "block_id": block_id,
+            "title": title,
+            "type": block_type,
+            "earned": earned,
+            "possible": possible,
+            "status": (
+                "da_co_diem"
+                if earned is not None
+                else "chua_co_diem"
+            )
+        })
+
+print("===== SMARTLEARNING LIVE RESULTS =====")
+
+print(json.dumps({
+    "username": username,
+    "course_id": course_id,
+    "student_id": user.id,
+    "blocks": results
+}, ensure_ascii=False, default=str))
+
+print("===== END SMARTLEARNING RESULTS =====")
+"""
+
+
+# ==========================================
+# 10. GOI DJANGO LMS QUA WSL2
+# ==========================================
+
+def read_live_openedx(username, course_id):
+
+    # Khong noi username/course_id vao shell command.
+    # Truyen bang docker exec -e de tranh shell injection.
+
+    if os.name != "nt":
+        raise HTTPException(
+            status_code=503,
+            detail="Live reader hien chi ho tro Windows WSL2"
+        )
+
+    command = [
+        "wsl.exe",
+        "--exec",
+        "docker",
+        "exec",
+        "-i",
+        "-e",
+        f"SL_USERNAME={username}",
+        "-e",
+        f"SL_COURSE_ID={course_id}",
+        LMS_CONTAINER,
+        "bash",
+        "-lc",
+        (
+            "cd /openedx/edx-platform && "
+            "python manage.py lms shell "
+            "-c 'import sys; exec(sys.stdin.read())'"
+        )
+    ]
+
+    try:
+
+        process = subprocess.run(
+            command,
+            input=LIVE_QUERY_SCRIPT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+            timeout=90,
+            check=False
+        )
+
+    except (
+        subprocess.TimeoutExpired,
+        OSError
+    ) as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail="Khong the ket noi Django LMS qua WSL2"
+        ) from exc
+
+    if process.returncode != 0:
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Django LMS khong tra duoc ket qua. "
+                "Kiem tra Terminal FastAPI."
+            )
+        )
+
+    output = process.stdout
+
+    if START_MARKER not in output or END_MARKER not in output:
+        raise HTTPException(
+            status_code=502,
+            detail="Khong tim thay ket qua SmartLearning tu LMS"
+        )
+
+    json_text = (
+        output.split(START_MARKER, 1)[1]
+        .split(END_MARKER, 1)[0]
+        .strip()
+    )
+
+    try:
+        return json.loads(json_text)
+
+    except json.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Du lieu JSON tu LMS khong hop le"
+        ) from exc
+
+
+# ==========================================
+# 11. CHUAN HOA DU LIEU LIVE CHO AI
+# ==========================================
+
+def load_student_data(username, course_id):
+
+    raw = read_live_openedx(
+        username=username,
+        course_id=course_id
+    )
+
+    questions = []
+
+    for block in raw.get("blocks", []):
+
+        title = block.get("title") or ""
+
+        match = QUESTION_RE.search(title)
+
+        question_id = (
+            match.group(0).upper()
+            if match
+            else block["block_id"]
+        )
+
+        question_title = (
+            title[match.end():].lstrip(" -–: ")
+            if match
+            else title
+        )
+
+        earned = block.get("earned")
+        possible = block.get("possible")
+
+        scored = (
+            earned is not None
+            and possible is not None
+        )
+
+        ratio = None
+
+        if scored and possible > 0:
+            ratio = earned / possible
+
+        questions.append({
+            "question_id": question_id,
+            "block_id": block["block_id"],
+            "question_title": question_title,
+            "topic": question_title,
+            "difficulty": "",
+            "question_type": block["type"],
+            "attempted": True if scored else None,
+            "grading_status": block["status"],
+            "earned": earned,
+            "possible": possible,
+            "score_ratio": ratio
+        })
+
+    graded = [
+        question for question in questions
+        if question["earned"] is not None
+    ]
+
+    ungraded = [
+        question for question in questions
+        if question["earned"] is None
+    ]
+
+    return {
+        "student_id": raw.get("student_id"),
+        "username": username,
+        "course_id": course_id,
+        "data_source": "openedx_live",
+        "course_grade": None,
+        "total_questions": len(questions),
+        "attempted_questions": len(graded),
+        "not_attempted_questions": 0,
+        "ungraded_questions": len(ungraded),
+        "earned_on_attempted": sum(
+            q["earned"] or 0 for q in graded
+        ),
+        "possible_on_attempted": sum(
+            q["possible"] or 0 for q in graded
+        ),
+        "questions": questions
+    }
+
+
+# ==========================================
+# 12. API TRANG CHU VA HEALTH
+# ==========================================
+
+@app.get("/")
+def home():
+
+    return {
+        "message": "SmartLearning AI Backend",
+        "version": "1.4.0",
+        "data_source": "openedx_live"
+    }
+
+
+@app.get("/api/health")
+def health():
+
+    return {
+        "status": "OK",
+        "data_source": "openedx_live"
+    }
+
+
+# ==========================================
+# 13. API NGUOI DUNG
+# ==========================================
+
+@app.get("/api/me")
+def get_me(user=Depends(get_current_user)):
+
+    return {
+        "username": user["username"],
+        "auth_mode": "openedx_oauth",
+        "course_name": None
+    }
+
+
+# ==========================================
+# 14. API DANH SACH KHOA HOC
+# ==========================================
+
+@app.get("/api/me/courses")
+def get_my_courses(
+    user=Depends(get_current_user)
+):
+
+    courses = fetch_enrollments(
+        user["access_token"]
+    )
+
+    return {
+        "username": user["username"],
+        "total_courses": len(courses),
+        "courses": [
+            item["course_id"] for item in courses
+        ],
+        "course_details": courses
+    }
+
+
+# ==========================================
+# 15. API KET QUA HOC TAP TRUC TIEP
+# ==========================================
+
+@app.get("/api/me/learning-results")
+def get_my_learning_results(
+    course_id: str | None = None,
+    user=Depends(get_current_user)
+):
+
+    selected_course = resolve_course(
+        user,
+        course_id
+    )
+
+    return load_student_data(
+        user["username"],
+        selected_course
+    )
+
+
+# ==========================================
+# 16. API AI DANH GIA VA TU VAN
+# ==========================================
+
+@app.get("/api/me/assessment")
+def assess_me(
+    course_id: str | None = None,
+    user=Depends(get_current_user)
+):
+
+    selected_course = resolve_course(
+        user,
+        course_id
+    )
+
+    student_data = load_student_data(
+        user["username"],
+        selected_course
+    )
+
+    ai_engine = get_ai_engine()
+
+    result = ai_engine.analyze(
+        student_data
+    )
+
+    # Ghi nho ket qua theo session OAuth va khoa hoc; KHONG thay doi output cu.
+    # Chua ghi khi AI that bai, do do tro ly chi su dung danh gia thanh cong.
+    session_id = next(
+        (sid for sid, item in SESSION_STORE.items() if item is user), None
+    )
+    if session_id:
+        save_assessment_context(session_id, selected_course, result, student_data)
+
+    return {
+        "course_id": selected_course,
+        "assessment": result["assessment"],
+        "learning_path": result["learning_path"]
+    }
+
+# =====================================================
+# 17. THONG KE VA DANH GIA GIANG VIEN
+# =====================================================
+
+from teacher_statistics import make_teacher_router
+
+app.include_router(
+    make_teacher_router(get_current_user)
+)
+
+
+# API tro ly n8n chi danh cho sinh vien; KHONG sua teacher_portal.py.
+app.include_router(make_assistant_router(get_current_user, resolve_course))

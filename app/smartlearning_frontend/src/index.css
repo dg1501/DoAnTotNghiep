@@ -1,0 +1,21 @@
+
+html {
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}

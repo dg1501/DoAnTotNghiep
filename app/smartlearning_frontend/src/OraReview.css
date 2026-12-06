@@ -1,0 +1,91 @@
+.ora-review { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px 24px; margin-top: 12px; padding: clamp(16px, 2vw, 22px); }
+.ora-review :is(h2, h3, h4) { margin: 0; color: var(--ink); }
+.ora-review p { max-width: 72ch; }
+.ora-select { display: grid; gap: 6px; max-width: 430px; font-weight: 700; }
+.ora-select select { min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: white; }
+.ora-summary { display: grid; justify-items: end; gap: 8px; min-width: 0; }
+.ora-columns, .ora-plan-bar { grid-column: 1 / -1; }
+.ora-summary p { margin: 4px 0 0; color: var(--muted); }
+.ora-summary dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.ora-summary dt { font-size: .875rem; color: var(--muted); }
+.ora-summary dd { margin: 3px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ora-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(16px, 2.5vw, 36px); align-items: start; border-block: 1px solid var(--line); padding-block: 18px; }
+.ora-columns > section { min-width: 0; overflow-wrap: anywhere; }
+.ora-columns h3 { font-size: 1.15rem; margin-bottom: 12px; }
+.ora-original-panel h3:not(:first-child) { margin-top: 16px; margin-bottom: 8px; }
+.ora-prompts { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: #fbfcff; }
+.ora-prompts summary { cursor: pointer; color: #2449a5; font-weight: 650; }
+.ora-prompts ol { padding-inline-start: 1.4em; white-space: pre-wrap; }
+.ora-prompts li + li { margin-top: 8px; }
+.ora-answer { white-space: pre-wrap; padding: 12px 14px; margin-block: 8px; border-radius: 10px; background: #f3f6fc; line-height: 1.65; }
+.ora-answer-preview { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.ora-answer mark { background: #fbe19c; color: var(--ink); }
+.ora-actions { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.ora-text-button { background: transparent; border: 0; color: #2449a5; padding: 0 4px; min-height: 44px; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; overflow-wrap: anywhere; }
+.ora-rubric { margin-top: 8px; border-top: 1px solid var(--line); }
+.ora-rubric summary { cursor: pointer; padding-block: 12px; font-weight: 650; }
+.ora-strength { margin: 0 0 12px; background: #ebf7f2; color: #185b47; border-radius: 8px; padding: 8px 12px; }
+.ora-finding { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+.ora-finding[data-open="true"] { border-color: #b9b3df; }
+.ora-finding h4 > button { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; width: 100%; min-height: 44px; border: 0; border-radius: 11px; background: #f7f6fc; color: inherit; padding: 10px 14px; text-align: left; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.ora-finding h4 > button span:last-child { flex: 1 1 180px; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ora-finding h4 > button::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 4px 4px auto; }
+.ora-finding h4 > button[aria-expanded="true"]::after { transform: rotate(225deg); margin-block: 4px 0; }
+.ora-tag { color: #833832; background: #f9e9e7; padding: 3px 7px; border-radius: 6px; font-size: .825rem; }
+.ora-tag[data-tone="missing"] { background: #faefd8; color: #714b13; }
+.ora-finding-body { padding: 0 14px 12px; }
+.ora-finding-body blockquote { margin: 10px 0; border-radius: 8px; padding: 8px 12px; background: #f3f6fc; }
+.ora-finding-body :is(p, blockquote p), .ora-step p { margin: 5px 0; line-height: 1.55; }
+.ora-compact-copy { min-width: 0; }
+.ora-compact-copy > p { margin: 4px 0; line-height: 1.5; }
+.ora-compact-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.ora-compact-copy details { margin-top: 3px; }
+.ora-compact-copy details summary, .ora-practice-error details summary { color: #2449a5; cursor: pointer; font-size: .9rem; font-weight: 650; }
+.ora-compact-copy details > p { margin: 5px 0; overflow-wrap: anywhere; }
+.ora-step > h4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.4; }
+.ora-practice-error { display: grid; gap: 5px; }
+.ora-practice-error > p, .ora-practice-error details > p { margin: 0; overflow-wrap: anywhere; }
+.ora-practice-error details > p { margin-top: 5px; }
+.ora-steps { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.ora-step { padding-block: 8px; }
+.ora-step + .ora-step { border-top: 1px solid var(--line); }
+.ora-step .ora-actions { margin-top: 8px; }
+.ora-step button[aria-pressed="true"] { background: #edf0ff; border-color: #a9acd9; }
+.ora-plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-top: 12px; }
+.ora-plan-bar p { margin: 0; color: var(--muted); }
+.ora-knowledge-map, .ora-reassess { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 14px; background: #fbfcff; padding: 16px; }
+.ora-knowledge-map h3 { margin: 0 0 6px; }
+.ora-knowledge-map > div > p, .ora-reassess p { margin: 4px 0 12px; color: var(--muted); }
+.ora-knowledge-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.ora-knowledge-summary span, .ora-knowledge-map li > div > span { border-radius: 999px; padding: 4px 9px; font-size: .875rem; font-weight: 650; }
+.ora-knowledge-summary [data-tone="good"], .ora-knowledge-map li[data-tone="good"] span { background: #e8f5ef; color: #176348; }
+.ora-knowledge-summary [data-tone="review"], .ora-knowledge-map li[data-tone="review"] span { background: #fff2d9; color: #765313; }
+.ora-knowledge-summary [data-tone="unknown"], .ora-knowledge-map li[data-tone="unknown"] span { background: #eef1f7; color: #53627b; }
+.ora-knowledge-map ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.ora-knowledge-map li { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-wrap: anywhere; }
+.ora-knowledge-map li > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.ora-knowledge-map li p { margin: 8px 0 0; font-size: .92rem; color: var(--muted); }
+.ora-practice { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #f8f9fd; }
+.ora-practice p, .ora-practice small { margin: 0; }
+.ora-practice > strong { font-size: .96rem; }
+.ora-practice .ora-actions { gap: 6px 10px; }
+.ora-practice .error-message { margin: 2px 0 0; padding: 8px 10px; border-left: 3px solid #c63c53; border-radius: 7px; line-height: 1.4; }
+.ora-practice label { display: grid; gap: 6px; font-weight: 650; }
+.ora-practice textarea { width: 100%; max-height: 130px; box-sizing: border-box; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--ink); font: inherit; line-height: 1.45; }
+.ora-practice-note { color: #176348; font-weight: 600; }
+.ora-practice-result { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid #9a7b28; border-radius: 10px; background: white; }
+.ora-practice-result[data-level="improved"] { border-left-color: #25815e; background: #f5fbf8; }
+.ora-practice-result[data-level="insufficient_evidence"] { border-left-color: #71809a; background: #f7f8fb; }
+.ora-practice-result p, .ora-practice-result ul { margin: 0; }
+.ora-practice-result ul { padding-inline-start: 1.25rem; }
+.ora-practice-result blockquote { margin: 6px 0; padding: 6px 10px; background: #f3f6fc; border-radius: 6px; }
+.ora-practice-result small { color: var(--muted); }
+.ora-reassess { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.ora-reassess strong { flex-basis: 100%; }
+.ora-reassess p { flex: 1 1 320px; margin: 0; }
+@media (max-width: 760px) {
+  .ora-review { grid-template-columns: minmax(0, 1fr); }
+  .ora-summary { justify-items: start; }
+  .ora-columns { grid-template-columns: minmax(0, 1fr); }
+  .ora-feedback { border-top: 1px solid var(--line); padding-top: 16px; }
+}

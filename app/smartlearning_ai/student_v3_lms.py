@@ -1,0 +1,45 @@
+"""Private LMS adapter used only by the V3 assessment worker."""
+import os, json, re, subprocess
+from fastapi import HTTPException
+
+LMS_CONTAINER = 'smartlearning_server-lms-1'
+QUESTION_RE = re.compile('\\bC\\d+-B\\d+-Q\\d+\\b', re.IGNORECASE)
+START_MARKER = '===== SMARTLEARNING LIVE RESULTS ====='
+END_MARKER = '===== END SMARTLEARNING RESULTS ====='
+LIVE_QUERY_SCRIPT = '\nimport os\nimport json\n\nfrom django.contrib.auth import get_user_model\nfrom opaque_keys.edx.keys import CourseKey\nfrom xmodule.modulestore.django import modulestore\nfrom lms.djangoapps.courseware.models import StudentModule\nfrom common.djangoapps.student.models.user import AnonymousUserId\nfrom submissions.api import get_scores\nfrom submissions.models import Submission\n\nusername = os.environ["SL_USERNAME"]\ncourse_id = os.environ["SL_COURSE_ID"]\n\ncourse_key = CourseKey.from_string(course_id)\n\nuser = get_user_model().objects.get(\n    username=username\n)\n\nproblem_scores = {}\n\nmodules = StudentModule.objects.filter(\n    student=user,\n    course_id=course_key,\n    module_type="problem"\n)\n\nfor module in modules:\n    problem_scores[str(module.module_state_key)] = {\n        "earned": module.grade,\n        "possible": module.max_grade\n    }\n\nora_scores = {}\n\nanonymous_ids = AnonymousUserId.objects.filter(\n    user=user,\n    course_id=course_key\n).values_list("anonymous_user_id", flat=True)\n\nanonymous_ids = list(anonymous_ids)\nfor anonymous_id in anonymous_ids:\n\n    scores = get_scores(course_id, anonymous_id)\n\n    for block_id, score in scores.items():\n        ora_scores[str(block_id)] = {\n            "earned": score.get("points_earned"),\n            "possible": score.get("points_possible")\n        }\n\nstore = modulestore()\nresults = []\n\n# Read course outline from the actual modulestore. A chapter has a stable\n# usage key, unlike a display name that a teacher can change.\ncourse = store.get_course(course_key)\nchapters = []\nblock_chapters = {}\nvisited_global = set()\n\ndef walk_chapter(location, chapter_id):\n    location_id = str(location)\n    if location_id in visited_global:\n        return\n    visited_global.add(location_id)\n    block = store.get_item(location)\n    category = str(getattr(block, "category", ""))\n    if category in ("problem", "openassessment"):\n        block_chapters[location_id] = chapter_id\n    for child in getattr(block, "children", ()):\n        walk_chapter(child, chapter_id)\n\nfor chapter_key in getattr(course, "children", ()):\n    chapter = store.get_item(chapter_key)\n    if str(getattr(chapter, "category", "")) != "chapter":\n        continue\n    chapter_id = str(chapter_key)\n    chapters.append({\n        "chapter_id": chapter_id,\n        "chapter_name": str(getattr(chapter, "display_name", "") or chapter_id),\n    })\n    walk_chapter(chapter_key, chapter_id)\n\nchapter_names = {c["chapter_id"]: c["chapter_name"] for c in chapters}\nora_submissions = {}\nif os.environ.get("SL_INCLUDE_ORA_TEXT") == "1":\n    rows = Submission.objects.filter(\n        student_item__course_id=course_id,\n        student_item__student_id__in=anonymous_ids,\n        student_item__item_type="openassessment",\n        student_item__item_id__in=block_chapters,\n    ).order_by("-submitted_at", "-id").values_list("student_item__item_id", "answer")\n    for item_id, answer in rows.iterator():\n        if item_id in ora_submissions:\n            continue\n        if isinstance(answer, str):\n            try:\n                answer = json.loads(answer)\n            except ValueError:\n                pass\n        if isinstance(answer, dict):\n            parts = answer.get("parts") or []\n            text = "\\n\\n".join(\n                part["text"] for part in parts\n                if isinstance(part, dict) and isinstance(part.get("text"), str)\n            )\n        else:\n            text = answer if isinstance(answer, str) else ""\n        ora_submissions[item_id] = text\n\nfor block_type in ("problem", "openassessment"):\n\n    blocks = store.get_items(\n        course_key,\n        qualifiers={"category": block_type}\n    )\n\n    for block in blocks:\n\n        block_id = str(block.location)\n\n        title = str(\n            getattr(block, "display_name", "")\n            or block_id\n        )\n\n        if block_type == "problem":\n            score = problem_scores.get(block_id, {})\n        else:\n            score = ora_scores.get(block_id, {})\n\n        ora_fields = {}\n        if block_type == "openassessment" and block_id in ora_submissions:\n            prompts = [\n                p.get("description", "") if isinstance(p, dict) else p\n                for p in (getattr(block, "prompts", None) or [])\n            ]\n            ora_fields = {\n                "ora_answer": ora_submissions[block_id],\n                "ora_prompts": [p for p in prompts if isinstance(p, str) and p.strip()],\n                "ora_rubric": getattr(block, "rubric_criteria", None) or [],\n            }\n\n        earned = score.get("earned")\n        possible = score.get("possible")\n\n        results.append({\n            **ora_fields,\n            "block_id": block_id,\n            "title": title,\n            "chapter_id": block_chapters.get(block_id),\n            "chapter_name": chapter_names.get(block_chapters.get(block_id)),\n            "type": block_type,\n            "earned": earned,\n            "possible": possible,\n            "status": (\n                "da_co_diem"\n                if earned is not None\n                else "chua_co_diem"\n            )\n        })\n\nprint("===== SMARTLEARNING LIVE RESULTS =====")\n\nprint(json.dumps({\n    "username": username,\n    "course_id": course_id,\n    "student_id": user.id,\n    "chapters": chapters,\n    "blocks": results\n}, ensure_ascii=False, default=str))\n\nprint("===== END SMARTLEARNING RESULTS =====")\n'
+
+def read_live_openedx(username, course_id, include_ora=False):
+    command = (['wsl.exe', '--exec'] if os.name == 'nt' else []) + ['docker', 'exec', '-i', '-e', f'SL_USERNAME={username}', '-e', f'SL_COURSE_ID={course_id}', '-e', f'SL_INCLUDE_ORA_TEXT={int(include_ora)}', LMS_CONTAINER, 'bash', '-lc', "cd /openedx/edx-platform && python manage.py lms shell -c 'import sys; exec(sys.stdin.read())'"]
+    try:
+        process = subprocess.run(command, input=LIVE_QUERY_SCRIPT, text=True, encoding='utf-8', errors='replace', capture_output=True, timeout=90, check=False)
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        raise HTTPException(status_code=503, detail='Khong the ket noi Django LMS qua Docker') from exc
+    if process.returncode != 0:
+        raise HTTPException(status_code=502, detail='Django LMS khong tra duoc ket qua. Kiem tra Terminal FastAPI.')
+    output = process.stdout
+    if START_MARKER not in output or END_MARKER not in output:
+        raise HTTPException(status_code=502, detail='Khong tim thay ket qua SmartLearning tu LMS')
+    json_text = output.split(START_MARKER, 1)[1].split(END_MARKER, 1)[0].strip()
+    try:
+        return json.loads(json_text)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=502, detail='Du lieu JSON tu LMS khong hop le') from exc
+
+def load_student_data(username, course_id, include_ora=False):
+    raw = read_live_openedx(username=username, course_id=course_id, include_ora=include_ora)
+    questions = []
+    for block in raw.get('blocks', []):
+        title = block.get('title') or ''
+        match = QUESTION_RE.search(title)
+        question_id = match.group(0).upper() if match else block['block_id']
+        question_title = title[match.end():].lstrip(' -–: ') if match else title
+        earned = block.get('earned')
+        possible = block.get('possible')
+        scored = earned is not None and possible is not None
+        ratio = None
+        if scored and possible > 0:
+            ratio = earned / possible
+        questions.append({**{k: block[k] for k in ('ora_answer', 'ora_prompts', 'ora_rubric') if include_ora and k in block}, 'question_id': question_id, 'block_id': block['block_id'], 'chapter_id': block.get('chapter_id'), 'chapter_name': block.get('chapter_name'), 'question_title': question_title, 'topic': question_title, 'difficulty': '', 'question_type': block['type'], 'attempted': True if scored else None, 'grading_status': block['status'], 'earned': earned, 'possible': possible, 'score_ratio': ratio})
+    graded = [question for question in questions if question['earned'] is not None]
+    ungraded = [question for question in questions if question['earned'] is None]
+    return {'student_id': raw.get('student_id'), 'username': username, 'course_id': course_id, 'data_source': 'openedx_live', 'course_grade': None, 'total_questions': len(questions), 'attempted_questions': len(graded), 'not_attempted_questions': 0, 'ungraded_questions': len(ungraded), 'earned_on_attempted': sum((q['earned'] or 0 for q in graded)), 'possible_on_attempted': sum((q['possible'] or 0 for q in graded)), 'questions': questions, 'chapters': raw.get('chapters', [])}

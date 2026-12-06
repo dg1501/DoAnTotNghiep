@@ -1,0 +1,85 @@
+{
+  "overview": "Kết quả kiểm tra cho toàn khóa chủ động không chỉ phản ánh kết quả bài kiểm tra đã có, mà còn dự đoán những điểm cần cải thiện dựa trên phản hồi tự luận được cung cấp.",
+  "overview_refs": [
+    "E001",
+    "E002",
+    "E003",
+    "E004",
+    "E005",
+    "E006",
+    "E007",
+    "E008",
+    "E010",
+    "E011",
+    "E012",
+    "E013",
+    "E014",
+    "E015"
+  ],
+  "strengths": [
+    {
+      "summary": "Trình bày đúng chức năng các tầng OSI.",
+      "evidence_refs": [
+        "E008"
+      ]
+    },
+    {
+      "summary": "Phân biệt đúng TCP và UDP.",
+      "evidence_refs": [
+        "E012"
+      ]
+    },
+    {
+      "summary": "Nhận diện được các nguy cơ an toàn mạng.",
+      "evidence_refs": [
+        "E014"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "summary": "Chưa giải thích được tình huống vận dụng OSI.",
+      "evidence_refs": [
+        "E009"
+      ]
+    },
+    {
+      "summary": "Còn nhầm lẫn khi xác định subnet mask.",
+      "evidence_refs": [
+        "E010"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích đầy đủ cách lựa chọn tuyến IP.",
+      "evidence_refs": [
+        "E011"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích rõ quá trình phân giải DNS.",
+      "evidence_refs": [
+        "E013"
+      ]
+    }
+  ],
+  "priorities": [
+    {
+      "summary": "Kết quả chưa có phản hồi.",
+      "evidence_refs": [
+        "E009",
+        "E010",
+        "E011",
+        "E013"
+      ]
+    },
+    {
+      "summary": "Kết quả chưa có phản hồi.",
+      "evidence_refs": [
+        "E009",
+        "E010",
+        "E011",
+        "E013"
+      ]
+    }
+  ]
+}

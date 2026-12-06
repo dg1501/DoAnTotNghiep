@@ -1,0 +1,79 @@
+{
+  "overview": "Kết quả kiểm tra cho toàn khóa tập phần còn điểm cao là E008, E012, E014 và E015. Những yếu kém được chỉ ra bao gồm E009 trong C01, E010 trong C03, E011 trong C03 và E013 trong C05.",
+  "overview_refs": [
+    "E008",
+    "E012",
+    "E014",
+    "E015"
+  ],
+  "strengths": [
+    {
+      "summary": "Trình bày đúng chức năng các tầng OSI.",
+      "evidence_refs": [
+        "E008"
+      ]
+    },
+    {
+      "summary": "Phân biệt đúng TCP và UDP.",
+      "evidence_refs": [
+        "E012"
+      ]
+    },
+    {
+      "summary": "Nhận diện được các nguy cơ an toàn mạng.",
+      "evidence_refs": [
+        "E015"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "summary": "Chưa giải thích được tình huống vận dụng OSI.",
+      "evidence_refs": [
+        "E009",
+        "E010",
+        "E011",
+        "E013"
+      ]
+    },
+    {
+      "summary": "Còn nhầm lẫn khi xác định subnet mask.",
+      "evidence_refs": [
+        "E010"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích đầy đủ cách lựa chọn tuyến IP.",
+      "evidence_refs": [
+        "E011"
+      ]
+    },
+    {
+      "summary": "Chưa giải thích rõ quá trình phân giải DNS.",
+      "evidence_refs": [
+        "E013",
+        "E013"
+      ]
+    }
+  ],
+  "priorities": [
+    {
+      "summary": "Kết nối tầng OSI.",
+      "evidence_refs": [
+        "E009",
+        "E010",
+        "E011",
+        "E013"
+      ]
+    },
+    {
+      "summary": "Tự kiểm tra và xác minh kết quả.",
+      "evidence_refs": [
+        "E009",
+        "E010",
+        "E011",
+        "E013"
+      ]
+    }
+  ]
+}

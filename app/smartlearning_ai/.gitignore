@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+/smartlearning_study_plans.sqlite3
+/smartlearning_study_plans.sqlite3-wal
+/smartlearning_study_plans.sqlite3-shm
+/smartlearning_study_plans.sqlite3-journal

@@ -1,0 +1,1714 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartLearning - Thống kê & Báo cáo</title>
+
+    <style>
+        :root {
+            --blue: #2563eb;
+            --navy: #142b49;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #1f2937;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #15803d;
+            --red: #b91c1c;
+            --orange: #b45309;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: var(--navy);
+            color: white;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .brand-subtitle {
+            color: #a9c5e7;
+            margin-bottom: 36px;
+            font-size: 12px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce8fa;
+            text-decoration: none;
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2b4c75;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 28px;
+            min-width: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        input,
+        button {
+            font: inherit;
+        }
+
+        select,
+        input {
+            padding: 11px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            min-height: 42px;
+        }
+
+        .actions select {
+            min-width: 250px;
+            max-width: 350px;
+        }
+
+        button {
+            padding: 11px 16px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #eff6ff;
+        }
+
+        button.primary {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .notice.error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat,
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat {
+            padding: 21px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 12px 0 8px;
+        }
+
+        .stat-description {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 18px;
+        }
+
+        .card {
+            padding: 22px;
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .card h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .description {
+            color: var(--muted);
+            margin: 0 0 18px;
+            line-height: 1.6;
+            font-size: 12px;
+        }
+
+        .topic-item {
+            margin-bottom: 18px;
+        }
+
+        .topic-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            background: #e2e8f0;
+            height: 10px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 10px 0 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--blue);
+            border-radius: 20px;
+        }
+
+        .progress-fill.good {
+            background: #16a34a;
+        }
+
+        .progress-fill.low {
+            background: #ef4444;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .insights {
+            padding-left: 20px;
+            line-height: 1.9;
+        }
+
+        .insights li {
+            margin-bottom: 12px;
+        }
+
+        .section-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 17px;
+            flex-wrap: wrap;
+        }
+
+        .filters input {
+            min-width: 260px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 780px;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 13px;
+            text-align: left;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .student-link {
+            color: #1d4ed8;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .student-link:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .badge.good {
+            background: #dcfce7;
+            color: var(--green);
+        }
+
+        .badge.low {
+            background: #fee2e2;
+            color: var(--red);
+        }
+
+        .badge.warn {
+            background: #fef3c7;
+            color: var(--orange);
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        dialog {
+            width: 90%;
+            max-width: 900px;
+            border: none;
+            border-radius: 14px;
+            padding: 0;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.3);
+        }
+
+        dialog::backdrop {
+            background: rgba(15, 23, 42, 0.65);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body {
+            padding: 22px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .close-button {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat {
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .actions select {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- ================================== -->
+    <!-- THANH MENU GIANG VIEN -->
+    <!-- ================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            SmartLearning
+        </div>
+
+        <div class="brand-subtitle">
+            Hệ thống thống kê học tập
+        </div>
+
+        <a href="#overview" class="active">
+            Tổng quan lớp học
+        </a>
+
+        <a href="#students">
+            Danh sách sinh viên
+        </a>
+
+        <a href="#topics">
+            Phân tích kiến thức
+        </a>
+
+        <a href="#questions">
+            Kết quả bài tập
+        </a>
+
+    </aside>
+
+
+    <!-- ================================== -->
+    <!-- NOI DUNG -->
+    <!-- ================================== -->
+
+    <main class="main" id="overview">
+
+        <div class="header">
+
+            <div>
+                <h1>Thống kê & Báo cáo</h1>
+
+                <p class="subtitle">
+                    Theo dõi kết quả và năng lực học tập
+                    của sinh viên trong khóa học.
+                </p>
+            </div>
+
+            <div class="actions">
+
+                <select id="courseSelect">
+                    <option value="">
+                        Đang tải khóa học...
+                    </option>
+                </select>
+
+                <button id="refreshButton">
+                    Cập nhật
+                </button>
+
+                <button
+                    id="exportButton"
+                    class="primary"
+                >
+                    Xuất CSV
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- THONG BAO -->
+        <!-- ================================== -->
+
+        <div class="notice" id="message">
+            Đang kết nối Open edX...
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- DASHBOARD -->
+        <!-- ================================== -->
+
+        <div id="dashboard" class="hidden">
+
+            <!-- 4 THE THONG KE -->
+
+            <div class="stats">
+
+                <div class="stat">
+                    <div class="stat-label">
+                        Tổng sinh viên
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="totalStudents"
+                    >
+                        —
+                    </div>
+
+                    <div class="stat-description">
+                        Số sinh viên đang ghi danh
+                    </div>
+                </div>
+
+
+                <div class="stat">
+                    <div class="stat-label">
+                        Tỷ lệ điểm lớp
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="averageScore"
+                    >
+                        —
+                    </div>
+
+                    <div class="stat-description">
+                        Chỉ tính trên bài đã có điểm
+                    </div>
+                </div>
+
+
+                <div class="stat">
+                    <div class="stat-label">
+                        Tổng số câu hỏi
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="totalQuestions"
+                    >
+                        —
+                    </div>
+
+                    <div class="stat-description">
+                        Trắc nghiệm và tự luận
+                    </div>
+                </div>
+
+
+                <div class="stat">
+                    <div class="stat-label">
+                        Sinh viên chưa có điểm
+                    </div>
+
+                    <div
+                        class="stat-value"
+                        id="noGradeCount"
+                    >
+                        —
+                    </div>
+
+                    <div class="stat-description">
+                        Không tự động xếp loại yếu
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- CHU DE VA NHAN XET -->
+            <!-- ================================== -->
+
+            <div class="columns">
+
+                <section class="card" id="topics">
+
+                    <h2>
+                        Phân tích theo chủ đề kiến thức
+                    </h2>
+
+                    <p class="description">
+                        Tỷ lệ điểm dựa trên các câu hỏi
+                        đã được chấm trong từng chương.
+                    </p>
+
+                    <div id="topicList"></div>
+
+                </section>
+
+
+                <section class="card">
+
+                    <h2>
+                        Nhận xét tổng quan lớp học
+                    </h2>
+
+                    <p class="description">
+                        Nhận xét thống kê tự động,
+                        chưa phải kết quả mô hình AI.
+                    </p>
+
+                    <ul
+                        class="insights"
+                        id="insightList"
+                    ></ul>
+
+                </section>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- BANG SINH VIEN -->
+            <!-- ================================== -->
+
+            <section class="card" id="students">
+
+                <div class="section-top">
+
+                    <div>
+                        <h2>
+                            Hồ sơ năng lực sinh viên
+                        </h2>
+
+                        <p class="description">
+                            Nhấn vào tên sinh viên
+                            để xem điểm từng câu.
+                        </p>
+                    </div>
+
+                    <span
+                        class="badge"
+                        id="studentCount"
+                    ></span>
+
+                </div>
+
+
+                <div class="filters">
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Tìm sinh viên..."
+                    >
+
+                    <select id="statusFilter">
+
+                        <option value="">
+                            Tất cả sinh viên
+                        </option>
+
+                        <option>
+                            Chưa có dữ liệu điểm
+                        </option>
+
+                        <option>
+                            Chưa đủ dữ liệu
+                        </option>
+
+                        <option>
+                            Cần hỗ trợ
+                        </option>
+
+                        <option>
+                            Trung bình
+                        </option>
+
+                        <option>
+                            Khá
+                        </option>
+
+                        <option>
+                            Tốt
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Sinh viên</th>
+                                <th>Câu đã chấm</th>
+                                <th>Độ phủ điểm</th>
+                                <th>Tỷ lệ điểm</th>
+                                <th>Chủ đề cần chú ý</th>
+                                <th>Đánh giá</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="studentTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================== -->
+            <!-- THONG KE CAU HOI -->
+            <!-- ================================== -->
+
+            <section class="card" id="questions">
+
+                <h2>
+                    Thống kê từng câu hỏi
+                </h2>
+
+                <p class="description">
+                    Theo dõi số sinh viên có điểm
+                    và tỷ lệ điểm của từng câu hỏi.
+                </p>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Câu hỏi</th>
+                                <th>Chủ đề</th>
+                                <th>Loại</th>
+                                <th>Có điểm</th>
+                                <th>Tỷ lệ điểm</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="questionTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <p class="note" id="dataNote"></p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ================================== -->
+<!-- CUA SO CHI TIET SINH VIEN -->
+<!-- ================================== -->
+
+<dialog id="studentDialog">
+
+    <div class="modal-header">
+
+        <div>
+            <h2 id="detailName"></h2>
+            <div
+                class="small-text"
+                id="detailSummary"
+            ></div>
+        </div>
+
+        <button
+            class="close-button"
+            id="closeDialog"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <div class="modal-body">
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Câu hỏi</th>
+                        <th>Chủ đề</th>
+                        <th>Loại</th>
+                        <th>Điểm</th>
+                    </tr>
+                </thead>
+
+                <tbody id="detailTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+
+<script>
+
+    // ========================================
+    // 1. CAC BIEN VA HAM CHUNG
+    // ========================================
+
+    const $ = (id) => {
+        return document.getElementById(id);
+    };
+
+    let reportData = null;
+
+    // Khong chon san khoa hoc: giang vien tu chon tren danh sach.
+    let activeRequest = 0;
+
+
+    // Chong hien thi HTML khong an toan.
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(
+            /[&<>"']/g,
+            (character) => {
+
+                const mapping = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return mapping[character];
+            }
+        );
+    }
+
+
+    function percent(value) {
+
+        if (
+            value === null
+            || value === undefined
+        ) {
+            return "Chưa có điểm";
+        }
+
+        return Number(value).toFixed(1) + "%";
+    }
+
+
+    function getBarColor(value) {
+
+        if (value === null) {
+            return "";
+        }
+
+        if (value < 50) {
+            return "low";
+        }
+
+        if (value >= 80) {
+            return "good";
+        }
+
+        return "";
+    }
+
+
+    function getBadgeColor(category) {
+
+        if (
+            category === "Tốt"
+            || category === "Khá"
+        ) {
+            return "good";
+        }
+
+        if (category === "Cần hỗ trợ") {
+            return "low";
+        }
+
+        if (
+            category === "Trung bình"
+            || category === "Chưa đủ dữ liệu"
+        ) {
+            return "warn";
+        }
+
+        return "";
+    }
+
+
+    // ========================================
+    // 2. GOI API FASTAPI
+    // ========================================
+
+    async function callAPI(url) {
+
+        const response = await fetch(
+            url,
+            {
+                credentials: "same-origin",
+                cache: "no-store",
+            }
+        );
+
+        if (response.status === 401) {
+
+            let loginUrl = "/auth/teacher/login";
+
+            window.location.href = loginUrl;
+
+            throw new Error(
+                "Phiên đăng nhập đã hết hạn"
+            );
+        }
+
+        const data = await response.json().catch(
+            () => ({})
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail
+                || "HTTP " + response.status
+            );
+        }
+
+        return data;
+    }
+
+
+    function showMessage(
+        message,
+        isError = false
+    ) {
+
+        const element = $("message");
+
+        element.textContent = message;
+
+        element.className = isError
+            ? "notice error"
+            : "notice";
+
+        element.classList.remove(
+            "hidden"
+        );
+    }
+
+
+    // ========================================
+    // 3. HIEN THI CHU DE KIEN THUC
+    // ========================================
+
+    function renderTopics(topics) {
+
+        const container = $("topicList");
+
+        if (!topics.length) {
+
+            container.innerHTML = (
+                '<p class="small-text">' +
+                'Chưa có dữ liệu chủ đề.' +
+                '</p>'
+            );
+
+            return;
+        }
+
+        container.innerHTML = topics.map(
+            (topic) => {
+
+                const score = topic.score_percent;
+
+                const width = Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        score ?? 0
+                    )
+                );
+
+                return `
+                    <div class="topic-item">
+
+                        <div class="topic-head">
+
+                            <span>
+                                ${escapeHTML(topic.name)}
+                            </span>
+
+                            <span>
+                                ${percent(score)}
+                            </span>
+
+                        </div>
+
+                        <div class="progress-track">
+
+                            <div
+                                class="progress-fill ${getBarColor(score)}"
+                                style="width: ${width}%"
+                            ></div>
+
+                        </div>
+
+                        <div class="small-text">
+                            ${topic.graded_records}
+                            lượt có điểm
+                            ·
+                            ${topic.question_count}
+                            câu hỏi
+                        </div>
+
+                    </div>
+                `;
+            }
+        ).join("");
+    }
+
+
+    // ========================================
+    // 4. HIEN THI DANH SACH SINH VIEN
+    // ========================================
+
+    function renderStudents() {
+
+        if (!reportData) {
+            return;
+        }
+
+        const keyword = $("searchInput")
+            .value
+            .trim()
+            .toLowerCase();
+
+        const filter = $("statusFilter").value;
+
+        const students = reportData.students.filter(
+            (student) => {
+
+                const matchesStatus = (
+                    !filter
+                    || student.category === filter
+                );
+
+                const matchesName = (
+                    !keyword
+                    || student.username
+                        .toLowerCase()
+                        .includes(keyword)
+                    || student.name
+                        .toLowerCase()
+                        .includes(keyword)
+                );
+
+                return (
+                    matchesStatus
+                    && matchesName
+                );
+            }
+        );
+
+
+        $("studentCount").textContent = (
+            students.length
+            + " / "
+            + reportData.student_count
+            + " sinh viên"
+        );
+
+
+        if (!students.length) {
+
+            $("studentTable").innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        Không có sinh viên phù hợp.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+
+        $("studentTable").innerHTML = students.map(
+            (student) => {
+
+                const weakest = student.weakest_topic;
+
+                const weakestText = weakest
+                    ? `
+                        ${escapeHTML(weakest.name)}
+                        <div class="small-text">
+                            ${percent(weakest.percent)}
+                        </div>
+                    `
+                    : "Chưa xác định";
+
+                return `
+                    <tr>
+
+                        <td>
+                            <a
+                                href="#"
+                                class="student-link"
+                                data-user="${escapeHTML(student.username)}"
+                            >
+                                ${escapeHTML(student.name)}
+                            </a>
+
+                            <div class="small-text">
+                                ${escapeHTML(student.username)}
+                            </div>
+                        </td>
+
+                        <td>
+                            ${student.graded_count}
+                            /
+                            ${student.question_count}
+                        </td>
+
+                        <td>
+                            ${percent(student.coverage)}
+                        </td>
+
+                        <td>
+                            <strong>
+                                ${percent(student.score_percent)}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${weakestText}
+                        </td>
+
+                        <td>
+                            <span
+                                class="badge ${getBadgeColor(student.category)}"
+                            >
+                                ${escapeHTML(student.category)}
+                            </span>
+                        </td>
+
+                    </tr>
+                `;
+            }
+        ).join("");
+
+
+        // Gan su kien mo chi tiet sinh vien.
+
+        document.querySelectorAll(
+            "[data-user]"
+        ).forEach((element) => {
+
+            element.addEventListener(
+                "click",
+                (event) => {
+
+                    event.preventDefault();
+
+                    showStudent(
+                        element.dataset.user
+                    );
+                }
+            );
+        });
+    }
+
+
+    // ========================================
+    // 5. CHI TIET TUNG SINH VIEN
+    // ========================================
+
+    function showStudent(username) {
+
+        if (!reportData) {
+            return;
+        }
+
+        const student = reportData.students.find(
+            (item) => {
+                return item.username === username;
+            }
+        );
+
+        if (!student) {
+            return;
+        }
+
+
+        $("detailName").textContent = (
+            student.name
+            + " ("
+            + student.username
+            + ")"
+        );
+
+        $("detailSummary").textContent = (
+            student.graded_count
+            + "/"
+            + student.question_count
+            + " câu có điểm · "
+            + percent(student.score_percent)
+            + " · "
+            + student.category
+        );
+
+
+        $("detailTable").innerHTML = student.questions.map(
+            (question) => {
+
+                const type = (
+                    question.type === "problem"
+                )
+                    ? "Trắc nghiệm"
+                    : "Tự luận";
+
+                let scoreText = (
+                    '<span class="small-text">' +
+                    'Chưa có điểm' +
+                    '</span>'
+                );
+
+                if (question.has_grade) {
+
+                    scoreText = (
+                        Number(question.earned)
+                            .toLocaleString("vi-VN")
+                        + " / "
+                        + Number(question.possible)
+                            .toLocaleString("vi-VN")
+                    );
+                }
+
+                return `
+                    <tr>
+
+                        <td>
+                            ${escapeHTML(question.title)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(question.topic)}
+                        </td>
+
+                        <td>
+                            ${type}
+                        </td>
+
+                        <td>
+                            ${scoreText}
+                        </td>
+
+                    </tr>
+                `;
+            }
+        ).join("");
+
+
+        $("studentDialog").showModal();
+    }
+
+
+    // ========================================
+    // 6. HIEN THI TAT CA THONG KE
+    // ========================================
+
+    function renderDashboard() {
+
+        $("dashboard").classList.remove(
+            "hidden"
+        );
+
+        $("message").classList.add(
+            "hidden"
+        );
+
+
+        $("totalStudents").textContent = (
+            reportData.student_count
+        );
+
+        $("averageScore").textContent = (
+            percent(
+                reportData.class_score_percent
+            )
+        );
+
+        $("totalQuestions").textContent = (
+            reportData.question_count
+        );
+
+        $("noGradeCount").textContent = (
+            reportData.students_without_grade
+        );
+
+
+        // Bieu do chu de
+
+        renderTopics(
+            reportData.topics
+        );
+
+
+        // Nhan xet tong quan
+
+        $("insightList").innerHTML = (
+            reportData.insights.map(
+                (text) => {
+                    return (
+                        "<li>"
+                        + escapeHTML(text)
+                        + "</li>"
+                    );
+                }
+            ).join("")
+        );
+
+
+        // Thong ke tung cau hoi
+
+        $("questionTable").innerHTML = (
+            reportData.questions.map(
+                (question) => {
+
+                    const type = (
+                        question.type === "problem"
+                    )
+                        ? "Trắc nghiệm"
+                        : "Tự luận";
+
+                    return `
+                        <tr>
+
+                            <td>
+                                ${escapeHTML(question.title)}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(question.topic)}
+                            </td>
+
+                            <td>
+                                ${type}
+                            </td>
+
+                            <td>
+                                ${question.graded_students}
+                                /
+                                ${reportData.student_count}
+                            </td>
+
+                            <td>
+                                ${percent(question.score_percent)}
+                            </td>
+
+                        </tr>
+                    `;
+                }
+            ).join("")
+        );
+
+
+        $("dataNote").textContent = (
+            reportData.note
+        );
+
+        renderStudents();
+    }
+
+
+    // ========================================
+    // 7. TAI BAO CAO THUC TE
+    // ========================================
+
+    async function loadReport() {
+
+        const courseId = $("courseSelect").value;
+        const requestNumber = ++activeRequest;
+        reportData = null;
+        $("exportButton").disabled = true;
+        $("dashboard").classList.add("hidden");
+
+        if (!courseId) {
+            showMessage("Vui lòng chọn khóa học để xem thống kê & báo cáo.");
+            return;
+        }
+
+        showMessage(
+            "Đang đọc dữ liệu thực từ Open edX..."
+        );
+
+        $("dashboard").classList.add(
+            "hidden"
+        );
+
+        $("refreshButton").disabled = true;
+
+
+        try {
+
+            const url = (
+                "/api/teacher/report?course_id="
+                + encodeURIComponent(courseId)
+            );
+
+            const result = await callAPI(url);
+            if (requestNumber !== activeRequest) return;
+            reportData = result;
+            $("exportButton").disabled = false;
+
+            // Cap nhat Course ID tren thanh dia chi.
+
+            history.replaceState(
+                null,
+                "",
+                "/teacher/dashboard?course_id="
+                + encodeURIComponent(courseId)
+            );
+
+
+            renderDashboard();
+
+        } catch (error) {
+            if (requestNumber === activeRequest) {
+                showMessage("Không thể tải báo cáo: " + error.message, true);
+            }
+        } finally {
+            if (requestNumber === activeRequest) {
+                $("refreshButton").disabled = false;
+            }
+        }
+    }
+
+
+    // ========================================
+    // 8. XUAT BAO CAO CSV
+    // ========================================
+
+    function csvCell(value) {
+
+        const text = String(value ?? "");
+
+        // Chan CSV formula injection.
+
+        const sanitized = (
+            /^[=+\-@\t\r]/.test(text)
+        )
+            ? "'" + text
+            : text;
+
+        return (
+            '"'
+            + sanitized.replaceAll('"', '""')
+            + '"'
+        );
+    }
+
+
+    function exportCSV() {
+
+        if (!reportData) {
+            return;
+        }
+
+        const rows = [
+
+            [
+                "Tài khoản",
+                "Họ tên",
+                "Số câu có điểm",
+                "Tổng câu",
+                "Độ phủ điểm (%)",
+                "Tỷ lệ điểm (%)",
+                "Mức đánh giá",
+                "Chủ đề cần chú ý",
+            ],
+
+            ...reportData.students.map(
+                (student) => {
+
+                    return [
+                        student.username,
+                        student.name,
+                        student.graded_count,
+                        student.question_count,
+                        student.coverage,
+                        student.score_percent ?? "",
+                        student.category,
+                        (
+                            student.weakest_topic?.name
+                            ?? ""
+                        ),
+                    ];
+                }
+            )
+        ];
+
+
+        const csv = (
+            "\ufeff"
+            + rows.map(
+                (row) => {
+                    return row.map(
+                        csvCell
+                    ).join(",");
+                }
+            ).join("\r\n")
+        );
+
+
+        const blob = new Blob(
+            [csv],
+            {
+                type: "text/csv;charset=utf-8"
+            }
+        );
+
+        const url = URL.createObjectURL(
+            blob
+        );
+
+        const link = document.createElement(
+            "a"
+        );
+
+        link.href = url;
+
+        link.download = (
+            "SmartLearning_"
+            + reportData.course_id.replace(
+                /[^a-zA-Z0-9_-]/g,
+                "_"
+            )
+            + ".csv"
+        );
+
+        link.click();
+
+        URL.revokeObjectURL(
+            url
+        );
+    }
+
+
+    // ========================================
+    // 9. TAI DANH SACH KHOA HOC
+    // ========================================
+
+    async function initialize() {
+
+        try {
+
+            const data = await callAPI(
+                "/api/teacher/courses"
+            );
+
+            const courses = data.courses || [];
+
+            if (!courses.length) {
+
+                throw new Error(
+                    "Giảng viên chưa có khóa học được phân công"
+                );
+            }
+
+
+            $("courseSelect").innerHTML = (
+                '<option value="">-- Chọn khóa học để xem báo cáo --</option>'
+                + courses.map(course => `
+                    <option value="${escapeHTML(course.course_id)}">
+                        ${escapeHTML(course.course_name || course.name || course.course_id)}
+                    </option>
+                `).join("")
+            );
+            $("courseSelect").value = "";
+            $("exportButton").disabled = true;
+            $("refreshButton").disabled = true;
+            $("dashboard").classList.add("hidden");
+            showMessage("Vui lòng chọn khóa học để xem thống kê & báo cáo.");
+
+        } catch (error) {
+
+            $("courseSelect").innerHTML = '<option value="">Không tải được danh sách khóa học</option>';
+            $("refreshButton").disabled = true;
+            $("exportButton").disabled = true;
+            showMessage(
+                "Không thể tải danh sách khóa học: "
+                + error.message,
+                true
+            );
+        }
+    }
+
+
+    // ========================================
+    // 10. SU KIEN CAC NUT
+    // ========================================
+
+    $("courseSelect").addEventListener(
+        "change",
+        () => {
+            $("refreshButton").disabled = !$("courseSelect").value;
+            loadReport();
+        }
+    );
+
+    $("refreshButton").addEventListener(
+        "click",
+        loadReport
+    );
+
+    $("searchInput").addEventListener(
+        "input",
+        renderStudents
+    );
+
+    $("statusFilter").addEventListener(
+        "change",
+        renderStudents
+    );
+
+    $("exportButton").addEventListener(
+        "click",
+        exportCSV
+    );
+
+    $("closeDialog").addEventListener(
+        "click",
+        () => {
+            $("studentDialog").close();
+        }
+    );
+
+
+    // Bat dau tai du lieu.
+
+    initialize();
+
+</script>
+
+</body>
+</html>

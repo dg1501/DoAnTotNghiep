@@ -1,0 +1,68 @@
+
+/* SmartLearning Teacher Dashboard - Toolbar Fix */
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.top .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+#course {
+    display: block;
+    width: 340px;
+    min-width: 260px;
+    max-width: 100%;
+    min-height: 44px;
+
+    padding: 10px 38px 10px 14px;
+
+    font-size: 14px;
+    font-weight: 600;
+    color: #173b72;
+
+    background-color: #ffffff;
+    border: 1px solid #cfdced;
+    border-radius: 10px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    flex: 0 0 340px;
+}
+
+#course:focus {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+#refresh,
+#export {
+    flex-shrink: 0;
+    min-height: 44px;
+}
+
+@media (max-width: 800px) {
+    .top .actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    #course {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}
