@@ -39,6 +39,20 @@ flowchart TD
 
 AI chỉ hỗ trợ đánh giá; giảng viên quyết định điểm chính thức. Qwen3-4B đang được nghiên cứu nâng cấp, chưa được xác nhận triển khai chính thức.
 
+## Cấu trúc mã nguồn
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `app/smartlearning_ai/` | Backend FastAPI, đánh giá, tư vấn, ORA, thống kê và lịch sử |
+| `app/smartlearning_frontend/` | Mã nguồn React/Vite của giao diện SmartLearning |
+| `app/smartlearning_connector/` | Kết nối và chuẩn hóa dữ liệu Open edX |
+| `app/smartlearning_knowledge/` | Thành phần tri thức hỗ trợ tư vấn |
+| `app/smartlearning_setup/` | Script thiết lập tài khoản và khóa học; kiểm tra trước khi chạy |
+| `app/smartlearning_tutor_plugin/` | Plugin tích hợp Tutor MFE |
+| `deployment/authoring-auth/` | Bản vá xác thực phiên Studio |
+| `deployment/tutor-plugins/` | Bản sao plugin triển khai |
+| `mfe/mfe_dist/` | Các giao diện MFE đã biên dịch của bản triển khai |
+
 ## Cài đặt
 
 ### Yêu cầu
@@ -69,7 +83,58 @@ tutor local launch
 5. Cấu hình API key Gemini và DeepSeek bằng biến môi trường; nhập workflow n8n đã loại bỏ bí mật.
 6. Khởi chạy các dịch vụ theo cấu hình triển khai và kiểm tra kết nối.
 
-> **Trạng thái:** Mã nguồn đang được đồng bộ từ bản triển khai. Đây là hướng dẫn tổng thể, chưa phải quy trình cài đặt tái lập đã được kiểm thử từ repository này. Không chạy lệnh khởi tạo trên hệ thống đang hoạt động khi chưa sao lưu.
+> **Trạng thái:** Mã nguồn ứng dụng đã được đồng bộ từ bản triển khai. Đây là hướng dẫn tổng thể, chưa phải quy trình cài đặt tái lập đã được kiểm thử từ repository này. Không chạy lệnh khởi tạo trên hệ thống đang hoạt động khi chưa sao lưu.
+
+### 4. Chạy frontend từ mã nguồn
+
+```bash
+cd app/smartlearning_frontend
+npm ci
+npm run dev
+# Build bản triển khai:
+npm run build
+```
+
+Vite được cấu hình cổng 5173. Kiểm tra proxy trong `vite.config.js` để trỏ đúng backend. Đây là môi trường phát triển, không thay thế toàn bộ LMS/Studio.
+
+### 5. Chuẩn bị backend
+
+Từ thư mục gốc repository:
+
+```bash
+cd app/smartlearning_ai
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-test.txt
+python -m pip install uvicorn
+```
+
+Các lệnh trên chỉ cài tập phụ thuộc ban đầu cho kiểm thử; `requirements-test.txt` không phải danh sách phụ thuộc production đầy đủ. Cần bổ sung các thư viện thực tế của backend trước khi chạy.
+
+Các biến cấu hình được mã nguồn sử dụng:
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `OPENEDX_URL`, `OPENEDX_INTERNAL_URL` | Địa chỉ LMS công khai và nội bộ |
+| `OPENEDX_CLIENT_ID`, `OPENEDX_CLIENT_SECRET` | Thông tin OAuth2 đã đăng ký |
+| `OPENEDX_REDIRECT_URI` | Callback OAuth2 |
+| `SMARTLEARNING_FRONTEND_URL` | URL giao diện |
+| `SMARTLEARNING_SESSION_SECRET` | Bí mật ký phiên |
+| `COURSE_QWEN_ENABLED` | Bật tích hợp Qwen |
+| `COURSE_QWEN_BASE_URL`, `COURSE_QWEN_MODEL` | Endpoint và tên mô hình Qwen |
+| `GEMINI_API_KEY` | API key Gemini cho dịch vụ ORA |
+
+Sau khi cài đủ phụ thuộc và cấu hình xác thực, lệnh chạy backend theo entry point hiện có:
+
+```bash
+python -m uvicorn teacher_portal:app --host 127.0.0.1 --port 8000
+```
+
+Cổng 8000 chỉ là ví dụ môi trường phát triển; chọn cổng không xung đột và cập nhật proxy tương ứng. Dịch vụ ORA, gateway, plugin Tutor, Caddy và n8n cần cấu hình riêng. Không mở trực tiếp các dịch vụ nội bộ ra Internet.
+
+### 6. Giới hạn của bản sao hiện tại
+
+Repository chứa mã nguồn ứng dụng và các bundle MFE, chưa phải bộ cài đặt độc lập hoàn chỉnh. Còn thiếu bản khai báo phụ thuộc production đầy đủ, cấu hình Tutor/Caddy và dịch vụ đã làm sạch, workflow n8n, mô hình Qwen và quy trình khôi phục dữ liệu. Bản vá Authoring hiện là bản vá triển khai, cần tích hợp bền vững vào quy trình build/plugin. Không tự động áp dụng cấu hình tên miền của máy cũ sang môi trường mới.
 
 ## Sử dụng
 
